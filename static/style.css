@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+:root{--red:#c91840;--ink:#231d2b;--line:#e7e3e8;--muted:#686370}
+body{margin:0;background:#f8f7fa;color:var(--ink);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+a,summary{font-weight:650;text-decoration:none;color:var(--red);cursor:pointer}
+a:hover,summary:hover{text-decoration:underline}
+.brand{display:flex;gap:9px;align-items:center;color:inherit;font-size:23px;letter-spacing:-1px;font-weight:800}
+.auth{display:grid;grid-template-columns:49% 51%;min-height:100vh;background:white}
+.art{background:radial-gradient(ellipse at 85% 75%,#921437,transparent 60%),linear-gradient(150deg,#221422,#470e23);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:6vh 5vw 4vh;overflow:hidden}
+.hero{margin:9vh 0 0}
+small{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:750}
+.art small,.hero span{color:#ff8196}
+h1,h2{letter-spacing:-.045em;line-height:1.08;margin:12px 0}
+h1{font-size:clamp(32px,4vw,48px)}
+.hero h1{font-size:clamp(48px,5.9vw,110px);margin:22px 0}
+.hero p{font-size:18px;color:#f5dbe4;max-width:370px}
+.pulse{width:calc(100% + 10vw);margin:0 -5vw}
+.login{display:grid;place-items:center;padding:44px 24px}
+.login>div{width:min(100%,396px)}
+.login h2{font-size:38px}
+p{color:var(--muted);margin:7px 0 14px}
+form{display:grid;gap:14px}
+.login form{margin:28px 0 20px;gap:18px}
+label{font-size:14px;font-weight:600;display:block;min-width:0}
+[hidden]{display:none!important}
+input,select,button{font:inherit;border:1px solid #d8d3da;border-radius:10px;background:white;padding:12px 14px;color:var(--ink);width:100%;margin-top:6px;font-weight:400}
+:focus-visible{outline:3px solid #ee7892;outline-offset:2px}
+button{background:var(--red);color:white;cursor:pointer;border:none;font-weight:650;min-height:44px;padding:11px 18px;width:fit-content;margin:0}
+button:hover{filter:brightness(.89)}
+.login button{width:100%;padding:15px;margin-top:5px}
+.alt{background:#f5f1f4;color:#662238}
+aside,footer{font-size:13px;color:var(--muted);margin-top:30px}
+aside{border-top:1px solid var(--line);padding-top:20px}
+.art footer{color:#e9bac8}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.desk{max-width:1120px;margin:auto;padding:18px 24px}
+nav,.links,article,.pair,.check{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.links{gap:24px}
+.links a{color:var(--muted);font-size:14px}
+.desk{padding-block:42px}
+.panel,.stats>div,.notice{padding:25px;border-radius:18px;border:1px solid var(--line);background:white;margin:20px 0;box-shadow:0 4px 16px #26112904}
+.panel h2{font-size:23px;margin:0 0 20px}
+.stats,.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats>div{margin:12px 0 0;color:var(--muted)}
+strong{display:block;font-size:32px;color:var(--ink)}
+.groups{grid-template-columns:repeat(8,1fr)}
+.groups a{background:#fff3f5;text-align:center;border-radius:12px;padding:14px 4px;font-size:14px}
+.groups strong{font-size:24px}
+article{padding:18px 0;border-top:1px solid var(--line);margin-top:14px;flex-wrap:wrap}
+article p{font-size:14px;margin:4px 0}
+article form,article>div,details{min-width:0;max-width:100%}
+.pair{align-items:end;flex-wrap:wrap}
+.pair label{flex:1 1 130px}
+.check{justify-content:start;font-weight:450}
+.check input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--red)}
+details{margin-top:12px}
+.badge,.notice{background:#e6f6ef;color:#106145;font-size:14px}
+.badge{display:inline-block;padding:3px 10px;font-size:12px;border-radius:20px;font-weight:650}
+.notice{padding:14px}
+.error,.Urgent{background:#ffedf0;color:#a90b34}
+@media(max-width:850px){
+.auth{display:block}.art{padding:20px 24px}.hero,.pulse,.art footer{display:none}
+nav{flex-wrap:wrap}.links{order:3;width:100%;gap:16px;overflow:auto;padding-bottom:6px}
+.groups{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:1fr 1fr}
+.desk,nav{padding:18px 14px}.panel,.stats>div{padding:16px}
+.brand{font-size:20px}.pair{gap:10px}.login{padding-top:32px}input,select{font-size:16px}
+}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% macro start(row=none) %}<form action="/action" method="post">{{csrf()}}{% if row %}<input type="hidden" name="id" value="{{row.id}}"><input type="hidden" name="rev" value="{{row.rev}}">{% endif %}{% endmacro %}
+{% macro btn(op,title,alt=false) %}<button name="op" value="{{op}}" class="{{'alt' if alt else ''}}">{{title}}</button>{% endmacro %}
+{% macro when(title) %}<label>{{title}} · IST<input name="time" type="datetime-local" required min="{{t}}"></label>{% endmacro %}
+{% macro check(title) %}<label class="check"><input type="checkbox" name="confirmed" value="yes" required>{{title}}</label>{% endmacro %}
+{% block content %}
+<header><nav>{{brand()}}{% if admin %}<div class="links"><a href="#requests">Requests</a><a href="#inventory">Inventory</a><a href="#visits">Visits</a><a href="#donors">Donors</a><a href="#activity">Activity</a></div>{% endif %}</nav></header>
+<main class="desk">
+{{messages()}}
+<small>{{u.role}} workspace &nbsp; / &nbsp; {{centre}}</small>
+<h1>{{'Centre overview' if admin else 'Hello, '+u.name}}</h1>
+<p>{{u.id}} &nbsp; · &nbsp; All times in IST &nbsp; · &nbsp; <a href="/">Refresh records ↻</a></p>
+{% if admin or u.alerts %}<div role="status" id="urgent" class="notice error" {{'hidden' if not urgent}}>Urgent requests · {{urgent|join(', ')}}{% if not admin %} · Contact the centre about donating.{% endif %}</div>{% endif %}
+{% if admin %}
+<div class="stats">
+{% for label,n in [('Available units',stock.values()|map('length')|sum),('Awaiting review',reqs|selectattr('status','eq','Pending')|list|length),('Booked visits',slots|selectattr('status','eq','Booked')|list|length),('Registered donors',donors|length)] %}
+<div>{{label}}<strong>{{n}}</strong></div>{% endfor %}</div>
+<section class="panel"><h2>Red cell inventory</h2><div class="groups">{% for b,items in stock.items() %}<a href="#inventory">{{b}}<strong>{{items|length}}</strong> units</a>{% endfor %}</div></section>
+{% elif u.role=='recipient' %}
+<section class="panel"><h2>Request red cells</h2><p>For emergencies, contact your hospital directly. A verified request does not reserve stock.</p>
+{{start()}}<input type="hidden" name="token" value="{{token}}">
+<label>Hospital and city · omit patient details<input name="hospital" required maxlength="80"></label>
+<div class="pair">{{blood()}}<label>Units<input type="number" min="1" max="20" value="1" name="units" required></label>
+<label>Priority<select name="priority"><option>Routine</option><option>Urgent</option></select></label></div>{{btn('submit','Submit request')}}</form></section>
+{% else %}
+<section class="panel"><h2>{{u.group}} &nbsp; · &nbsp; Urgent appeals</h2><p>Show verified appeals for your reported group while this dashboard is open. Centre staff confirm eligibility separately.</p>
+{{start()}}{{btn('alerts','Turn alerts off' if u.alerts else 'Enable in-app alerts',u.alerts)}}</form></section>
+{% endif %}
+{% if u.role!='donor' %}
+<section class="panel" id="requests"><h2>{{'Request queue' if admin else 'My requests'}}</h2>
+{% for r in reqs %}<article><div><b>{{r.group}} &nbsp; · &nbsp; {{r.units}} unit(s) &nbsp; · &nbsp; {{r.hospital}}</b>
+<p>{{r.created|replace('T',' ')}} · #{{r.id[:8]}} {% if admin %} · {{r.owner}}{% endif %}</p>
+<span class="badge {{r.priority}}">{{r.priority}}</span> <span class="badge">{{r.status}}</span>{% if admin and r.codes %}<p>Issued · {{r.codes|join(', ')}}</p>{% endif %}</div>
+{% if r.status in ['Pending','Verified'] %}
+<div>{{start(r)}}<div class="pair">{% if admin %}{% if r.status=='Pending' %}{{btn('verify','Verify request')}}{% endif %}{{btn('decline','Decline',true)}}{% else %}{{btn('withdraw','Withdraw',true)}}{% endif %}</div></form>
+{% if admin and r.status=='Verified' %}<details><summary>Record issue</summary>{{start(r)}}<label>Unit IDs separated by spaces<input name="codes" required></label>{{check('Centre checks and release completed')}}{{btn('issue','Record issue')}}</form></details>{% endif %}</div>
+{% endif %}</article>{% else %}<p>No requests yet.</p>{% endfor %}</section>
+{% endif %}
+{% if admin %}
+<section class="panel" id="inventory"><h2>Unit register</h2>
+{{start()}}<div class="pair"><label>Unique unit ID<input name="code" maxlength="32" required></label>{{blood()}}{{when('Label expiry')}}</div>
+{{check('This red cell unit was cleared for release by the centre.')}}{{btn('add','Add unit')}}</form>
+{% for i in units %}<article><div><b>{{i.group}} · {{i.id}}</b><p>Expiry {{i.expiry|replace('T',' ')}} · {{'Expired' if i.status=='Available' and i.expiry<=t else i.status}} {{i.reason}}</p></div>
+{% if i.status=='Available' %}<details><summary>Discard</summary>{{start(i)}}<label>Reason<input name="reason" required></label>{{btn('discard','Confirm discard')}}</form></details>{% endif %}</article>{% endfor %}</section>
+{% endif %}
+{% if u.role!='recipient' %}
+<section class="panel" id="visits"><h2>Donation visits</h2>
+{% if admin %}{{start()}}{{when('Appointment start')}}{{btn('publish','Publish slot')}}</form>{% else %}<p>One booking at a time at {{centre}}. Contact the centre if a past visit is still marked booked.</p>{% endif %}
+{% for s in slots %}<article><div><b>{{s.id|replace('T',' ')}}</b> <span class="badge">{{'Elapsed' if s.status=='Open' and s.id<=t else s.status}}</span>{% if admin %}<p>{{s.owner}}</p>{% endif %}</div>
+{{start(s)}}<div class="pair">
+{% if s.status=='Booked' %}{% if admin and s.id<=t %}{{btn('complete','Record donation')}}{% endif %}{{btn('cancel','Cancel booking',true)}}
+{% elif s.status=='Open' %}{% if admin %}{{btn('close','Close slot',true)}}{% elif not u.booking %}{{btn('book','Book visit')}}{% endif %}{% endif %}</div></form></article>
+{% else %}<p>No visits to show. Check back for openings.</p>{% endfor %}</section>{% endif %}
+{% if admin %}
+<section class="panel" id="donors"><h2>Donor directory</h2>
+{% for d in donors %}<article><div><b>{{d.name}} · {{d.group}}</b><p>{{d.id}} · {{'Active' if d.active else 'Suspended'}}</p></div>{{start(d)}}{{btn('toggle','Suspend' if d.active else 'Reactivate',true)}}</form></article>{% else %}<p>No donors registered.</p>{% endfor %}</section>
+<section class="panel" id="activity"><h2>Recent activity</h2>{% for l in logs %}<article><b>{{l.action|capitalize}} · {{l.target}}</b><span>{{l.actor}} · {{l.at[:19]|replace('T',' ')}}</span></article>{% else %}<p>No changes yet.</p>{% endfor %}</section>
+{% endif %}
+<footer>BloodBridge &nbsp; / &nbsp; Coordination only. Clinical decisions remain with the blood centre.</footer></main>{% endblock %}

@@ -1,0 +1,19 @@
+[Unit]
+Description=BloodBridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/bloodbridge
+EnvironmentFile=/etc/bloodbridge.env
+User=bloodbridge
+ExecStart=/opt/bloodbridge/venv/bin/gunicorn --workers 2 --threads 3 --bind 127.0.0.1:8000 "app:create_app()"
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

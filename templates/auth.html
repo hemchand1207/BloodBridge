@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="auth">
+<section class="art">{{brand()}}
+<div class="hero"><small>Blood bank coordination</small><h1>Every unit<br>has a story<span>.</span></h1>
+<p>Book a donation, follow a request, or manage your centre’s blood supply.</p></div>
+<svg class="pulse" viewBox="0 0 700 270" aria-hidden="true">
+<defs><linearGradient id="red" x2=".9" y2="1"><stop stop-color="#ff8795"/><stop offset=".6" stop-color="#f52e51"/><stop offset="1" stop-color="#98052d"/></linearGradient></defs>
+<g fill="none" stroke="#ff99aa" opacity=".22">{% for i in range(1,10) %}<ellipse cx="475" cy="163" rx="{{90+i*45}}" ry="{{65+i*16}}"/>{% endfor %}</g>
+<path fill="url(#red)" d="M475 16C455 57 389 112 389 162a86 86 0 0 0 172 0C561 112 495 57 475 16"/>
+<path fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" d="M0 163H434l18-30 23 68 19-94 15 56H700"/></svg>
+<footer>{{centre}} &nbsp; / &nbsp; IST</footer></section>
+<section class="login"><div>
+<small>Member portal</small><h2>{{'Create account' if signup else 'Welcome back'}}</h2>
+<p>{{'Choose how you’ll use BloodBridge.' if signup else 'Sign in to your BloodBridge account.'}}</p>
+{{messages()}}
+<form method="post" action="{{'/register' if signup else '/login'}}">{{csrf()}}
+{% if signup %}
+<label>Full name<input name="name" autocomplete="name" maxlength="50" required></label>
+<div class="pair"><label>Account type<select name="role"><option value="donor">Donor</option><option value="recipient">Recipient</option></select></label>{{blood(true)}}</div>
+{% endif %}
+<label>Email address<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+<label>Password<input name="password" type="password" autocomplete="{{'new-password' if signup else 'current-password'}}" placeholder="{{'At least 12 characters' if signup else 'Enter your password'}}" minlength="12" maxlength="128" required></label>
+<button>{{'Create account' if signup else 'Sign in'}} &nbsp; →</button></form>
+<p>{{'Already registered?' if signup else 'New to BloodBridge?'}} <a href="{{'/' if signup else '/register'}}">{{'Sign in' if signup else 'Create account'}}</a></p>
+<aside>For emergencies, contact your hospital directly. This portal does not dispatch emergency services.</aside>
+</div></section></main>
+{% endblock %}

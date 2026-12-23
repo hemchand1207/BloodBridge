@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloodBridge · Blood bank coordination</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body id="overview">
+{% macro brand() %}<a class="brand" href="/"><svg width="34" height="40" viewBox="0 0 40 46" aria-hidden="true"><path fill="#fa3759" d="M20 1Q38 21 38 28a18 18 0 1 1-36 0Q2 21 20 1"/><path d="M3 28h10l4-8 5 15 4-7h11" fill="none" stroke="white" stroke-width="3"/></svg>BloodBridge</a>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
+{% macro messages() %}{% for c,m in get_flashed_messages(with_categories=true) %}<p class="notice {{c}}" role="alert">{{m}}</p>{% endfor %}{% endmacro %}
+{% macro blood(optional=false) %}<label>Blood group<select name="group" {{'' if optional else 'required'}}><option value="">Select group</option>{% for b in groups %}<option>{{b}}</option>{% endfor %}</select></label>{% endmacro %}
+{% block content %}{% endblock %}
+</body></html>
